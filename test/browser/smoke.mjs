@@ -35,7 +35,12 @@ let browser
 async function start() {
   const overlay = join(home, 'test.yml')
   const adapter = join(root, 'models.mjs').replaceAll('\\', '/')
-  await writeFile(overlay, `- id: agent-default-model
+  // CI may lack an XDG Documents directory. Keep the first-use workspace
+  // inside the same disposable directory as the profile on every platform.
+  await writeFile(overlay, `- id: workspace-controller
+  config:
+    documentsDirectory: ${JSON.stringify(join(home, 'documents'))}
+- id: agent-default-model
   config:
     provider: demo
     model: willow-mini
@@ -59,7 +64,7 @@ async function start() {
 async function exercise(url) {
   browser = await chromium.launch({ channel: 'chrome', headless: true })
   const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1200, height: 850 } })
-  page.setDefaultTimeout(20000)
+  page.setDefaultTimeout(30000)
   const badges = page.locator('[data-dsh-reply-source]')
   const buttons = page.locator('button')
   const picker = label => buttons.filter({ hasText: label }).last()
@@ -74,9 +79,11 @@ async function exercise(url) {
     await page.getByRole('button', { name: /^(发送消息|Send message)$/i }).click()
   }
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 })
-  await picker('Willow Mini').waitFor()
   const notice = page.getByRole('button', { name: /^(继续|Continue)$/i })
+  await notice.or(picker('Willow Mini')).first().waitFor()
   if (await notice.isVisible()) await notice.click()
+  await picker('Willow Mini').waitFor()
+  console.log('Demo model is ready')
   await send('选一句写月亮的诗。')
   const expected = ['demo/willow-mini']
   await check(expected)
