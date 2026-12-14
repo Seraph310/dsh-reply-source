@@ -1,0 +1,46 @@
+name: DSH compatibility
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 1 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        dsh: ['0.2.2-rc.5', '0.3.0-rc.1', '0.3.0-rc.2', 'latest']
+    name: DSH ${{ matrix.dsh }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Unit tests and package check
+        run: |
+          npm test
+          npm pack --dry-run --ignore-scripts
+      - name: Run a real DSH web profile with two local demo models
+        env:
+          DSH_VERSION: ${{ matrix.dsh }}
+        run: |
+          mkdir "$RUNNER_TEMP/dsh"
+          cp test/browser/*.mjs "$RUNNER_TEMP/dsh/"
+          cd "$RUNNER_TEMP/dsh"
+          echo '{"private":true}' > package.json
+          npm install --no-fund --no-audit --ignore-scripts --no-save \
+            "@deepseek-ai/dsh@$DSH_VERSION" playwright-core@1.66.0 pnpm@11.28.5
+          export PATH="$PWD/node_modules/.bin:$PATH"
+          node smoke.mjs "$GITHUB_WORKSPACE"

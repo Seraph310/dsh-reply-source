@@ -1,0 +1,62 @@
+{
+  "name": "dsh-reply-source",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Show the provider and model recorded for each reply in DeepSeek Harness.",
+  "license": "MIT",
+  "author": "Seraph310",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Seraph310/dsh-reply-source.git"
+  },
+  "homepage": "https://github.com/Seraph310/dsh-reply-source",
+  "bugs": {
+    "url": "https://github.com/Seraph310/dsh-reply-source/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "provider",
+    "model",
+    "badge"
+  ],
+  "icon": "./icon.svg",
+  "main": "./host.js",
+  "exports": {
+    ".": "./host.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "host.js",
+    "client.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "docs/two-replies.png",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.5 <1.0.0-0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-chat"
+      ]
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

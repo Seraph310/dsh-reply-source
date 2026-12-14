@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Reply source",
+    "description": "Show the recorded provider and model beside reply actions. Hover to read long names."
+  }
+}
